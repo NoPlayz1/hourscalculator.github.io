@@ -17,6 +17,9 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #e2e8f0;
+      --sheet-grid: #cbd5e1;
+      --sheet-header: #f8fafc;
+      --sheet-zebra: #fafbfc;
       --success: #10b981;
       --success-bg: #ecfdf5;
       --radius: 14px;
@@ -42,7 +45,7 @@
 
     .app-container {
       width: 100%;
-      max-width: 960px;
+      max-width: 1040px;
     }
 
     header {
@@ -138,8 +141,8 @@
       color: var(--muted);
     }
 
-    input[type="number"],
-    input[type="text"],
+    .controls-grid input[type="number"],
+    .calc-grid input[type="number"],
     select {
       width: 100%;
       padding: 11px 12px;
@@ -151,7 +154,9 @@
       transition: border-color 0.15s;
     }
 
-    input:focus, select:focus {
+    .controls-grid input:focus,
+    .calc-grid input:focus,
+    select:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
@@ -208,86 +213,166 @@
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--sheet-grid);
+      border-radius: 8px;
       margin-top: 16px;
+      background: #fff;
     }
 
-    table {
+    table.sheet-table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 520px;
+      min-width: 560px;
+      font-variant-numeric: tabular-nums;
     }
 
-    th, td {
-      padding: 10px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
+    .sheet-table th,
+    .sheet-table td {
+      border: 1px solid var(--sheet-grid);
+      padding: 0;
+      height: 38px;
     }
 
-    th {
-      background: #f8fafc;
-      font-size: 0.8rem;
+    .col-letters th {
+      background: #eef2f6;
+      color: #475569;
+      font-size: 0.72rem;
       font-weight: 700;
-      text-transform: uppercase;
-      color: var(--muted);
-      white-space: nowrap;
+      text-align: center;
+      height: 24px;
+      user-select: none;
     }
 
-    th:first-child, td:first-child {
+    .col-titles th {
+      background: var(--sheet-header);
+      color: #1e293b;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 10px;
+      text-align: center;
+      white-space: nowrap;
+      border-bottom: 2px solid #94a3b8;
+    }
+
+    .col-titles th.name-col-header {
+      text-align: left;
+    }
+
+    .row-index {
       position: sticky;
       left: 0;
-      background: #fff;
-      z-index: 2;
-      min-width: 155px;
-      border-right: 1px solid var(--border);
+      z-index: 3;
+      width: 42px;
+      min-width: 42px;
+      max-width: 42px;
+      background: #eef2f6 !important;
+      color: #475569;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-align: center !important;
+      user-select: none;
     }
 
-    th:first-child {
-      background: #f8fafc;
-      z-index: 3;
+    .sticky-name {
+      position: sticky;
+      left: 42px;
+      z-index: 2;
+      min-width: 165px;
+      background: #fff;
+      border-right: 2px solid #94a3b8 !important;
+    }
+
+    .col-letters th.sticky-name,
+    .col-titles th.sticky-name {
+      z-index: 4;
+      background: var(--sheet-header);
+    }
+
+    .col-letters th.sticky-name {
+      background: #eef2f6;
+    }
+
+    .sheet-table tbody tr:nth-child(even) td {
+      background: var(--sheet-zebra);
+    }
+
+    .sheet-table tbody tr:nth-child(even) td.sticky-name {
+      background: var(--sheet-zebra);
+    }
+
+    .sheet-input {
+      width: 100%;
+      height: 100%;
+      min-height: 36px;
+      border: 2px solid transparent;
+      border-radius: 0;
+      padding: 6px 10px;
+      font-size: 0.92rem;
+      color: var(--text);
+      background: transparent;
+      outline: none;
+      transition: background 0.1s;
+    }
+
+    .sheet-input:hover {
+      background: rgba(37, 99, 235, 0.03);
+    }
+
+    .sheet-input:focus {
+      border: 2px solid var(--primary);
+      background: #ffffff;
+      box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.15);
     }
 
     .name-input {
-      padding: 8px 10px !important;
-      font-size: 0.92rem !important;
       font-weight: 600;
-      border-radius: 8px !important;
+      text-align: left;
     }
 
     .hour-input {
-      width: 74px !important;
-      padding: 8px !important;
-      text-align: center;
-      font-size: 0.95rem !important;
-      border-radius: 8px !important;
+      text-align: right;
+      min-width: 76px;
+    }
+
+    .hour-input::-webkit-outer-spin-button,
+    .hour-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .hour-input[type=number] {
+      -moz-appearance: textfield;
     }
 
     .row-total {
       font-weight: 800;
       color: var(--primary);
-      background: var(--primary-light);
-      text-align: center;
+      background: var(--primary-light) !important;
+      text-align: right;
+      padding: 0 12px !important;
       white-space: nowrap;
-      min-width: 90px;
+      min-width: 96px;
+      border-left: 2px solid #94a3b8 !important;
     }
 
-    tfoot td {
-      background: #f8fafc;
+    .sheet-table tfoot td {
+      background: #f1f5f9 !important;
       font-weight: 800;
       color: var(--text);
-      border-bottom: none;
+      padding: 0 10px;
+      border-top: 2px solid #94a3b8;
     }
 
-    tfoot td:first-child {
-      background: #f8fafc;
+    .day-total-cell {
+      text-align: right;
     }
 
     .grand-total-cell {
       background: var(--success-bg) !important;
       color: #065f46 !important;
-      text-align: center;
-      font-size: 1.05rem;
+      text-align: right;
+      padding: 0 12px !important;
+      font-size: 0.98rem;
+      border-left: 2px solid #94a3b8 !important;
     }
 
     .action-bar {
@@ -299,7 +384,12 @@
 
     .action-bar .btn-primary {
       flex: 2;
-      min-width: 180px;
+      min-width: 170px;
+    }
+
+    .action-bar .btn-secondary {
+      flex: 1.5;
+      min-width: 150px;
     }
 
     .action-bar .btn-outline {
@@ -450,20 +540,17 @@
           <button class="btn btn-secondary" onclick="buildTable()">Update Grid</button>
         </div>
 
-        <div class="table-wrapper">
-          <table id="hoursTable">
-            <thead>
-              <tr id="tableHead"></tr>
-            </thead>
+        <div class="table-wrapper" id="captureArea">
+          <table class="sheet-table" id="hoursTable">
+            <thead id="tableHead"></thead>
             <tbody id="tableBody"></tbody>
-            <tfoot>
-              <tr id="tableFoot"></tr>
-            </tfoot>
+            <tfoot id="tableFoot"></tfoot>
           </table>
         </div>
 
         <div class="action-bar">
           <button class="btn btn-primary" onclick="calculateHours()">Calculate Totals</button>
+          <button class="btn btn-secondary" id="screenshotBtn" onclick="downloadScreenshot()">Save Screenshot</button>
           <button class="btn btn-outline" onclick="clearHours()">Clear Hours</button>
         </div>
 
@@ -519,7 +606,6 @@
     let currentSymbol = '$';
     let lastCalculatedGrandTotal = 0;
 
-    // Switch between Tracker and Pay Calculator tabs
     function switchTab(tabId, btnElement) {
       document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
@@ -527,7 +613,16 @@
       btnElement.classList.add('active');
     }
 
-    // Generate the Worker x Days grid while preserving existing names & hours
+    function getColLetter(index) {
+      let letter = '';
+      let num = index;
+      while (num >= 0) {
+        letter = String.fromCharCode((num % 26) + 65) + letter;
+        num = Math.floor(num / 26) - 1;
+      }
+      return letter;
+    }
+
     function buildTable() {
       const workers = Math.min(Math.max(parseInt(document.getElementById('workerCount').value) || 1, 1), 50);
       const days = Math.min(Math.max(parseInt(document.getElementById('dayCount').value) || 1, 1), 31);
@@ -535,7 +630,6 @@
       document.getElementById('workerCount').value = workers;
       document.getElementById('dayCount').value = days;
 
-      // Save existing values before rebuilding
       const savedNames = {};
       const savedHours = {};
       document.querySelectorAll('.name-input').forEach(input => {
@@ -545,48 +639,51 @@
         savedHours[`${input.dataset.worker}-${input.dataset.day}`] = input.value;
       });
 
-      // Build Table Header
       const thead = document.getElementById('tableHead');
-      let headHTML = '<th>Worker Name</th>';
-      for (let d = 1; d <= days; d++) {
-        headHTML += `<th style="text-align:center;">Day ${d}</th>`;
+      let letterRow = '<tr class="col-letters"><th class="row-index"></th><th class="sticky-name">A</th>';
+      for (let d = 0; d < days; d++) {
+        letterRow += `<th>${getColLetter(d + 1)}</th>`;
       }
-      headHTML += '<th style="text-align:center;">Person Total</th>';
-      thead.innerHTML = headHTML;
+      letterRow += `<th>${getColLetter(days + 1)}</th></tr>`;
 
-      // Build Table Body
+      let titleRow = '<tr class="col-titles"><th class="row-index">1</th><th class="sticky-name name-col-header">Worker Name</th>';
+      for (let d = 1; d <= days; d++) {
+        titleRow += `<th>Day ${d}</th>`;
+      }
+      titleRow += '<th>Person Total</th></tr>';
+      thead.innerHTML = letterRow + titleRow;
+
       const tbody = document.getElementById('tableBody');
       let bodyHTML = '';
       for (let w = 0; w < workers; w++) {
+        const rowNum = w + 2;
         const existingName = savedNames[w] !== undefined ? savedNames[w] : `Worker ${w + 1}`;
         bodyHTML += `<tr>
-          <td>
-            <input type="text" class="name-input" data-worker="${w}" value="${escapeHtml(existingName)}" placeholder="Enter name" />
+          <td class="row-index">${rowNum}</td>
+          <td class="sticky-name">
+            <input type="text" class="sheet-input name-input" data-worker="${w}" value="${escapeHtml(existingName)}" placeholder="Enter name" />
           </td>`;
 
         for (let d = 0; d < days; d++) {
           const val = savedHours[`${w}-${d}`] || '';
-          bodyHTML += `<td style="text-align:center;">
-            <input type="number" class="hour-input" data-worker="${w}" data-day="${d}" min="0" max="24" step="0.25" value="${val}" placeholder="0" />
+          bodyHTML += `<td>
+            <input type="number" class="sheet-input hour-input" data-worker="${w}" data-day="${d}" min="0" max="24" step="0.25" value="${val}" placeholder="0" />
           </td>`;
         }
         bodyHTML += `<td class="row-total" id="worker-total-${w}">&mdash;</td></tr>`;
       }
       tbody.innerHTML = bodyHTML;
 
-      // Build Table Footer (Daily Totals + Grand Total)
       const tfoot = document.getElementById('tableFoot');
-      let footHTML = '<td>Daily Total</td>';
+      let footHTML = `<tr><td class="row-index">${workers + 2}</td><td class="sticky-name">Daily Total</td>`;
       for (let d = 0; d < days; d++) {
-        footHTML += `<td style="text-align:center;" id="day-total-${d}">&mdash;</td>`;
+        footHTML += `<td class="day-total-cell" id="day-total-${d}">&mdash;</td>`;
       }
-      footHTML += '<td class="grand-total-cell" id="grandTotalCell">&mdash;</td>';
+      footHTML += '<td class="grand-total-cell" id="grandTotalCell">&mdash;</td></tr>';
       tfoot.innerHTML = footHTML;
 
       document.getElementById('trackerSummary').classList.add('hidden');
     }
-
-    // Calculate per-worker, per-day, and grand total hours
     function calculateHours() {
       const workers = parseInt(document.getElementById('workerCount').value) || 1;
       const days = parseInt(document.getElementById('dayCount').value) || 1;
@@ -622,14 +719,13 @@
     function clearHours() {
       document.querySelectorAll('.hour-input').forEach(input => input.value = '');
       document.querySelectorAll('.row-total').forEach(cell => cell.textContent = '—');
-      document.querySelectorAll('[id^="day-total-"]').forEach(cell => cell.textContent = '—');
+      document.querySelectorAll('.day-total-cell').forEach(cell => cell.textContent = '—');
       document.getElementById('grandTotalCell').textContent = '—';
       document.getElementById('trackerSummary').classList.add('hidden');
       lastCalculatedGrandTotal = 0;
       document.getElementById('useTrackedBtn').textContent = `Use tracked total (0 hrs)`;
     }
 
-    // Switch to Pay Calculator tab and auto-fill the tracked hours
     function sendHoursToPayroll() {
       const payrollTabBtn = document.querySelectorAll('.tab-btn')[1];
       switchTab('payroll', payrollTabBtn);
@@ -642,7 +738,6 @@
       calculatePay();
     }
 
-    // Currency Selection (CAD, USD, GBP)
     function setCurrency(code, symbol, btnElement) {
       currentCurrency = code;
       currentSymbol = symbol;
@@ -652,7 +747,6 @@
       calculatePay();
     }
 
-    // Calculate Payroll Amount
     function calculatePay() {
       const hours = parseFloat(document.getElementById('payHours').value) || 0;
       const rate = parseFloat(document.getElementById('hourlyRate').value) || 0;
@@ -672,6 +766,105 @@
       document.getElementById('payBreakdown').textContent = `${Number(hours.toFixed(2))} hrs × ${currentSymbol}${formattedRate}/hr`;
     }
 
+    function downloadScreenshot() {
+      const workers = parseInt(document.getElementById('workerCount').value) || 1;
+      const days = parseInt(document.getElementById('dayCount').value) || 1;
+
+      const idxW = 44;
+      const nameW = 175;
+      const dayW = 84;
+      const totW = 108;
+      const letterH = 26;
+      const rowH = 38;
+      const pad = 20;
+
+      const totalCols = days + 3;
+      const tableW = idxW + nameW + (days * dayW) + totW;
+      const tableH = letterH + ((workers + 2) * rowH);
+
+      const canvas = document.createElement('canvas');
+      const scale = 2;
+      canvas.width = (tableW + pad * 2) * scale;
+      canvas.height = (tableH + pad * 2 + 34) * scale;
+
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width / scale, canvas.height / scale);
+
+      ctx.fillStyle = '#0f172a';
+      ctx.font = '700 15px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(`ShiftTrack — Hours Summary (${new Date().toLocaleDateString()})`, pad, pad + 14);
+
+      const startY = pad + 30;
+      const colWidths = [idxW, nameW, ...Array(days).fill(dayW), totW];
+      const colX = [pad];
+      for (let i = 0; i < colWidths.length; i++) {
+        colX.push(colX[i] + colWidths[i]);
+      }
+
+      const drawCell = (rIdx, cIdx, y, h, bg, text, color, align, bold) => {
+        const x = colX[cIdx];
+        const w = colWidths[cIdx];
+        ctx.fillStyle = bg;
+        ctx.fillRect(x, y, w, h);
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(x, y, w, h);
+
+        ctx.fillStyle = color;
+        ctx.font = `${bold ? '700' : '500'} 12px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+        ctx.textAlign = align;
+        const tx = align === 'left' ? x + 10 : align === 'right' ? x + w - 10 : x + w / 2;
+        ctx.fillText(String(text), tx, y + h / 2 + 4);
+      };
+
+      drawCell(0, 0, startY, letterH, '#eef2f6', '', '#475569', 'center', true);
+      for (let c = 1; c < totalCols; c++) {
+        drawCell(0, c, startY, letterH, '#eef2f6', getColLetter(c - 1), '#475569', 'center', true);
+      }
+
+      let curY = startY + letterH;
+      drawCell(1, 0, curY, rowH, '#eef2f6', '1', '#475569', 'center', true);
+      drawCell(1, 1, curY, rowH, '#f8fafc', 'Worker Name', '#1e293b', 'left', true);
+      for (let d = 1; d <= days; d++) {
+        drawCell(1, d + 1, curY, rowH, '#f8fafc', `Day ${d}`, '#1e293b', 'center', true);
+      }
+      drawCell(1, totalCols - 1, curY, rowH, '#f8fafc', 'Person Total', '#1e293b', 'center', true);
+
+      for (let w = 0; w < workers; w++) {
+        curY += rowH;
+        const bg = w % 2 === 1 ? '#fafbfc' : '#ffffff';
+        const nameVal = document.querySelector(`.name-input[data-worker="${w}"]`).value || `Worker ${w + 1}`;
+        drawCell(w + 2, 0, curY, rowH, '#eef2f6', w + 2, '#475569', 'center', true);
+        drawCell(w + 2, 1, curY, rowH, bg, nameVal, '#0f172a', 'left', true);
+
+        for (let d = 0; d < days; d++) {
+          const hVal = document.querySelector(`.hour-input[data-worker="${w}"][data-day="${d}"]`).value || '0';
+          drawCell(w + 2, d + 2, curY, rowH, bg, hVal, '#0f172a', 'right', false);
+        }
+        const rowTot = document.getElementById(`worker-total-${w}`).textContent;
+        drawCell(w + 2, totalCols - 1, curY, rowH, '#eff6ff', rowTot, '#2563eb', 'right', true);
+      }
+
+      curY += rowH;
+      drawCell(workers + 2, 0, curY, rowH, '#eef2f6', workers + 2, '#475569', 'center', true);
+      drawCell(workers + 2, 1, curY, rowH, '#f1f5f9', 'Daily Total', '#0f172a', 'left', true);
+      for (let d = 0; d < days; d++) {
+        const dTot = document.getElementById(`day-total-${d}`).textContent;
+        drawCell(workers + 2, d + 2, curY, rowH, '#f1f5f9', dTot, '#0f172a', 'right', true);
+      }
+      const gTot = document.getElementById('grandTotalCell').textContent;
+      drawCell(workers + 2, totalCols - 1, curY, rowH, '#ecfdf5', gTot, '#065f46', 'right', true);
+
+      const link = document.createElement('a');
+      link.download = `ShiftTrack-Hours-${new Date().toISOString().slice(0, 10)}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    }
+
     function formatHours(num) {
       return `${Number(num.toFixed(2))} hrs`;
     }
@@ -680,7 +873,6 @@
       return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
 
-    // Initialize default 3 workers x 5 days grid on page load
     window.addEventListener('DOMContentLoaded', buildTable);
   </script>
 </body>
