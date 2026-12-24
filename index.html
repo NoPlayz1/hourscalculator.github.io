@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#2563eb" />
+  <title>ShiftTrack — Worker Hours & Pay Calculator</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-light: #eff6ff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --success-bg: #ecfdf5;
+      --radius: 14px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding-top: 8px;
+    }
+
+    header h1 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      max-width: 440px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--muted);
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .btn {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: #dbeafe;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1.5px solid var(--border);
+      color: var(--muted);
+    }
+
+    .btn-outline:hover {
+      border-color: #cbd5e1;
+      color: var(--text);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 16px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 520px;
+    }
+
+    th, td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: #f8fafc;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child {
+      position: sticky;
+      left: 0;
+      background: #fff;
+      z-index: 2;
+      min-width: 155px;
+      border-right: 1px solid var(--border);
+    }
+
+    th:first-child {
+      background: #f8fafc;
+      z-index: 3;
+    }
+
+    .name-input {
+      padding: 8px 10px !important;
+      font-size: 0.92rem !important;
+      font-weight: 600;
+      border-radius: 8px !important;
+    }
+
+    .hour-input {
+      width: 74px !important;
+      padding: 8px !important;
+      text-align: center;
+      font-size: 0.95rem !important;
+      border-radius: 8px !important;
+    }
+
+    .row-total {
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-light);
+      text-align: center;
+      white-space: nowrap;
+      min-width: 90px;
+    }
+
+    tfoot td {
+      background: #f8fafc;
+      font-weight: 800;
+      color: var(--text);
+      border-bottom: none;
+    }
+
+    tfoot td:first-child {
+      background: #f8fafc;
+    }
+
+    .grand-total-cell {
+      background: var(--success-bg) !important;
+      color: #065f46 !important;
+      text-align: center;
+      font-size: 1.05rem;
+    }
+
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .action-bar .btn-primary {
+      flex: 2;
+      min-width: 180px;
+    }
+
+    .action-bar .btn-outline {
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .summary-box {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--success-bg);
+      border: 1px solid #a7f3d0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .summary-box.hidden {
+      display: none;
+    }
+
+    .summary-stat span {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: #047857;
+    }
+
+    .summary-stat strong {
+      font-size: 1.5rem;
+      color: #065f46;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .currency-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .currency-btn {
+      padding: 10px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+
+    .currency-btn.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+    }
+
+    .pay-result-card {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 24px;
+      border-radius: 14px;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .pay-result-card span {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.85;
+    }
+
+    .pay-result-card .amount {
+      font-size: 2.4rem;
+      font-weight: 800;
+      margin: 6px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .pay-result-card small {
+      opacity: 0.85;
+      font-size: 0.85rem;
+    }
+
+    .helper-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      .card { padding: 16px; }
+      header h1 { font-size: 1.35rem; }
+      .pay-result-card .amount { font-size: 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <h1>ShiftTrack</h1>
+      <p>Worker Hours Tracker & Payroll Calculator</p>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('tracker', this)">Hours Tracker</button>
+      <button class="tab-btn" onclick="switchTab('payroll', this)">Pay Calculator</button>
+    </div>
+
+    <!-- TAB 1: WORKER HOURS TRACKER -->
+    <div id="tracker" class="tab-content active">
+      <div class="card">
+        <div class="controls-grid">
+          <div class="input-group">
+            <label for="workerCount">Number of Workers</label>
+            <input type="number" id="workerCount" min="1" max="50" value="3" />
+          </div>
+          <div class="input-group">
+            <label for="dayCount">Number of Days</label>
+            <input type="number" id="dayCount" min="1" max="31" value="5" />
+          </div>
+          <button class="btn btn-secondary" onclick="buildTable()">Update Grid</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table id="hoursTable">
+            <thead>
+              <tr id="tableHead"></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+            <tfoot>
+              <tr id="tableFoot"></tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <div class="action-bar">
+          <button class="btn btn-primary" onclick="calculateHours()">Calculate Totals</button>
+          <button class="btn btn-outline" onclick="clearHours()">Clear Hours</button>
+        </div>
+
+        <div id="trackerSummary" class="summary-box hidden">
+          <div class="summary-stat">
+            <span>Total Team Hours</span>
+            <strong id="summaryGrandTotal">0 hrs</strong>
+          </div>
+          <button class="btn btn-primary" onclick="sendHoursToPayroll()">Calculate Pay &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: PAY CALCULATOR -->
+    <div id="payroll" class="tab-content">
+      <div class="card">
+        <div class="calc-grid">
+          <div class="input-group">
+            <label>Select Currency</label>
+            <div class="currency-selector">
+              <button type="button" class="currency-btn active" onclick="setCurrency('CAD', '$', this)">CAD ($)</button>
+              <button type="button" class="currency-btn" onclick="setCurrency('USD', '$', this)">USD ($)</button>
+              <button type="button" class="currency-btn" onclick="setCurrency('GBP', '£', this)">POUNDS (£)</button>
+            </div>
+          </div>
+
+          <div class="input-group">
+            <div class="helper-row">
+              <label for="payHours">Total Hours Worked</label>
+              <button type="button" class="link-btn" id="useTrackedBtn" onclick="pullTrackedHours()">Use tracked total (0 hrs)</button>
+            </div>
+            <input type="number" id="payHours" min="0" step="0.01" placeholder="e.g. 40" oninput="calculatePay()" />
+          </div>
+
+          <div class="input-group">
+            <label for="hourlyRate">Hourly Salary Rate (<span id="rateCurrencyLabel">CAD</span>)</label>
+            <input type="number" id="hourlyRate" min="0" step="0.01" placeholder="e.g. 22.50" oninput="calculatePay()" />
+          </div>
+
+          <button class="btn btn-primary btn-full" onclick="calculatePay()">Calculate Total Pay</button>
+
+          <div class="pay-result-card">
+            <span>Total Amount to Pay</span>
+            <div class="amount" id="totalPayDisplay">$0.00 CAD</div>
+            <small id="payBreakdown">0 hrs &times; $0.00/hr</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script>
+    let currentCurrency = 'CAD';
+    let currentSymbol = '$';
+    let lastCalculatedGrandTotal = 0;
+
+    // Switch between Tracker and Pay Calculator tabs
+    function switchTab(tabId, btnElement) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnElement.classList.add('active');
+    }
+
+    // Generate the Worker x Days grid while preserving existing names & hours
+    function buildTable() {
+      const workers = Math.min(Math.max(parseInt(document.getElementById('workerCount').value) || 1, 1), 50);
+      const days = Math.min(Math.max(parseInt(document.getElementById('dayCount').value) || 1, 1), 31);
+
+      document.getElementById('workerCount').value = workers;
+      document.getElementById('dayCount').value = days;
+
+      // Save existing values before rebuilding
+      const savedNames = {};
+      const savedHours = {};
+      document.querySelectorAll('.name-input').forEach(input => {
+        savedNames[input.dataset.worker] = input.value;
+      });
+      document.querySelectorAll('.hour-input').forEach(input => {
+        savedHours[`${input.dataset.worker}-${input.dataset.day}`] = input.value;
+      });
+
+      // Build Table Header
+      const thead = document.getElementById('tableHead');
+      let headHTML = '<th>Worker Name</th>';
+      for (let d = 1; d <= days; d++) {
+        headHTML += `<th style="text-align:center;">Day ${d}</th>`;
+      }
+      headHTML += '<th style="text-align:center;">Person Total</th>';
+      thead.innerHTML = headHTML;
+
+      // Build Table Body
+      const tbody = document.getElementById('tableBody');
+      let bodyHTML = '';
+      for (let w = 0; w < workers; w++) {
+        const existingName = savedNames[w] !== undefined ? savedNames[w] : `Worker ${w + 1}`;
+        bodyHTML += `<tr>
+          <td>
+            <input type="text" class="name-input" data-worker="${w}" value="${escapeHtml(existingName)}" placeholder="Enter name" />
+          </td>`;
+
+        for (let d = 0; d < days; d++) {
+          const val = savedHours[`${w}-${d}`] || '';
+          bodyHTML += `<td style="text-align:center;">
+            <input type="number" class="hour-input" data-worker="${w}" data-day="${d}" min="0" max="24" step="0.25" value="${val}" placeholder="0" />
+          </td>`;
+        }
+        bodyHTML += `<td class="row-total" id="worker-total-${w}">&mdash;</td></tr>`;
+      }
+      tbody.innerHTML = bodyHTML;
+
+      // Build Table Footer (Daily Totals + Grand Total)
+      const tfoot = document.getElementById('tableFoot');
+      let footHTML = '<td>Daily Total</td>';
+      for (let d = 0; d < days; d++) {
+        footHTML += `<td style="text-align:center;" id="day-total-${d}">&mdash;</td>`;
+      }
+      footHTML += '<td class="grand-total-cell" id="grandTotalCell">&mdash;</td>';
+      tfoot.innerHTML = footHTML;
+
+      document.getElementById('trackerSummary').classList.add('hidden');
+    }
+
+    // Calculate per-worker, per-day, and grand total hours
+    function calculateHours() {
+      const workers = parseInt(document.getElementById('workerCount').value) || 1;
+      const days = parseInt(document.getElementById('dayCount').value) || 1;
+
+      const dayTotals = new Array(days).fill(0);
+      let grandTotal = 0;
+
+      for (let w = 0; w < workers; w++) {
+        let workerSum = 0;
+        for (let d = 0; d < days; d++) {
+          const input = document.querySelector(`.hour-input[data-worker="${w}"][data-day="${d}"]`);
+          const val = parseFloat(input.value) || 0;
+          workerSum += val;
+          dayTotals[d] += val;
+        }
+        grandTotal += workerSum;
+        document.getElementById(`worker-total-${w}`).textContent = formatHours(workerSum);
+      }
+
+      for (let d = 0; d < days; d++) {
+        document.getElementById(`day-total-${d}`).textContent = formatHours(dayTotals[d]);
+      }
+
+      const formattedGrand = formatHours(grandTotal);
+      document.getElementById('grandTotalCell').textContent = formattedGrand;
+      document.getElementById('summaryGrandTotal').textContent = formattedGrand;
+      document.getElementById('trackerSummary').classList.remove('hidden');
+
+      lastCalculatedGrandTotal = grandTotal;
+      document.getElementById('useTrackedBtn').textContent = `Use tracked total (${formattedGrand})`;
+    }
+
+    function clearHours() {
+      document.querySelectorAll('.hour-input').forEach(input => input.value = '');
+      document.querySelectorAll('.row-total').forEach(cell => cell.textContent = '—');
+      document.querySelectorAll('[id^="day-total-"]').forEach(cell => cell.textContent = '—');
+      document.getElementById('grandTotalCell').textContent = '—';
+      document.getElementById('trackerSummary').classList.add('hidden');
+      lastCalculatedGrandTotal = 0;
+      document.getElementById('useTrackedBtn').textContent = `Use tracked total (0 hrs)`;
+    }
+
+    // Switch to Pay Calculator tab and auto-fill the tracked hours
+    function sendHoursToPayroll() {
+      const payrollTabBtn = document.querySelectorAll('.tab-btn')[1];
+      switchTab('payroll', payrollTabBtn);
+      document.getElementById('payHours').value = lastCalculatedGrandTotal;
+      calculatePay();
+    }
+
+    function pullTrackedHours() {
+      document.getElementById('payHours').value = lastCalculatedGrandTotal;
+      calculatePay();
+    }
+
+    // Currency Selection (CAD, USD, GBP)
+    function setCurrency(code, symbol, btnElement) {
+      currentCurrency = code;
+      currentSymbol = symbol;
+      document.querySelectorAll('.currency-btn').forEach(b => b.classList.remove('active'));
+      btnElement.classList.add('active');
+      document.getElementById('rateCurrencyLabel').textContent = code;
+      calculatePay();
+    }
+
+    // Calculate Payroll Amount
+    function calculatePay() {
+      const hours = parseFloat(document.getElementById('payHours').value) || 0;
+      const rate = parseFloat(document.getElementById('hourlyRate').value) || 0;
+      const total = hours * rate;
+
+      const formattedMoney = total.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      const formattedRate = rate.toLocaleString('en-US', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+
+      document.getElementById('totalPayDisplay').textContent = `${currentSymbol}${formattedMoney} ${currentCurrency}`;
+      document.getElementById('payBreakdown').textContent = `${Number(hours.toFixed(2))} hrs × ${currentSymbol}${formattedRate}/hr`;
+    }
+
+    function formatHours(num) {
+      return `${Number(num.toFixed(2))} hrs`;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    // Initialize default 3 workers x 5 days grid on page load
+    window.addEventListener('DOMContentLoaded', buildTable);
+  </script>
+</body>
+</html>
